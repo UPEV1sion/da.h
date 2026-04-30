@@ -8,6 +8,20 @@
 #define DA_INIT_CAP 1024
 #define DA_GROW_RATE 1.5
 
+#define DA(T) \
+    struct { \
+        size_t count; \
+        size_t capacity; \
+        T *items; \
+    }
+
+#define DA_TYPE(T) \
+    typedef struct { \
+        size_t count; \
+        size_t capacity; \
+        T *items; \
+    }
+
 #define da_free(da) \
     do { \
         free((da)->items); \
