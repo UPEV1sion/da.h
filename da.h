@@ -120,12 +120,13 @@ int sb_append_file(StringBuilder *sb, const char *path);
 void sb_append(StringBuilder *sb, const char *str);
 #define sb_free da_free
 
+StringView sv_from_cstr(const char *s);
 StringView sv_from_sb(const StringBuilder sb);
 StringView sv_chop_by_char(StringView *sv, const char delim);
 StringView sv_chop_by_set(StringView *sv, const char *set);
 StringView sv_trim(StringView sv);
 StringView sv_take_while(StringView *sv, int (*p)(int));
-void sv_drop_while(StringView *sv, int (*p)(int));
+StringView sv_drop_while(StringView *sv, int (*p)(int));
 
 #endif // DA_H_
 
@@ -188,6 +189,14 @@ void sb_append(StringBuilder *sb, const char *str)
 {
     const size_t len = strlen(str);
     da_append_many(sb, str, len);
+}
+
+StringView sv_from_cstr(const char *s)
+{
+    return (StringView) {
+        .len = strlen(s),
+        .str = s,
+    };
 }
 
 StringView sv_from_sb(const StringBuilder sb)
@@ -280,21 +289,13 @@ StringView sv_take_while(StringView *sv, int (*p)(int))
 
     const StringView ret = {sv->str, offset};
 
-    if(offset < sv->len)
-    {
-        sv->str += offset + 1;
-        sv->len -= offset + 1;
-    }
-    else
-    {
-        sv->str += offset;
-        sv->len -= offset;
-    }
+    sv->str += offset;
+    sv->len -= offset;
     
     return ret;
 }
 
-void sv_drop_while(StringView *sv, int (*p)(int))
+StringView sv_drop_while(StringView *sv, int (*p)(int))
 {
     size_t offset = 0;
     while(offset < sv->len && p((unsigned char) sv->str[offset]))
@@ -302,16 +303,12 @@ void sv_drop_while(StringView *sv, int (*p)(int))
         offset++;
     }
 
-    if(offset < sv->len)
-    {
-        sv->str += offset + 1;
-        sv->len -= offset + 1;
-    }
-    else
-    {
-        sv->str += offset;
-        sv->len -= offset;
-    }
+    const StringView ret = {sv->str + offset, sv->len - offset};
+
+    sv->str += offset;
+    sv->len -= offset;
+
+    return ret;
 }
 
 #endif // DA_IMPLEMENTATION
